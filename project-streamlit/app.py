@@ -1,59 +1,33 @@
-"""
-My Buildathon 2 project (Streamlit)
-TODO: change this line to your project name
-
-Run (terminal inside the project-streamlit folder):
-    streamlit run app.py
-
-This boilerplate already works: you type something, click Add, and it shows a list.
-Keep the 7-part structure, and replace the example parts with YOUR idea.
-"""
+import random
+import string
 import streamlit as st
 
-# ---------- 1. Page setup ----------
-# TODO: your app's name and an emoji
-st.set_page_config(page_title="My Project", page_icon="🚀")
+st.set_page_config(page_title="Password Generator", page_icon="🔐")
 
+st.title("🔐 Password Generator")
+st.write("Customize your settings below to generate a secure password.")
 
-# ---------- 2. Memory (session_state) ----------
-# Everything your app must REMEMBER between clicks goes here.
-# (Remember: every click reruns this whole file from the top.)
-# TODO: add what your app needs, e.g. st.session_state.score = 0
-if "entries" not in st.session_state:
-    st.session_state.entries = []
+# Settings
+length = st.slider("Password Length", min_value=6, max_value=32, value=12)
+use_numbers = st.checkbox("Include Numbers (0-9)", value=True)
+use_symbols = st.checkbox("Include Symbols (!@#$)", value=True)
 
+# Generate Password
+if st.button("Generate Password"):
+    characters = string.ascii_letters
+    if use_numbers:
+        characters += string.digits
+    if use_symbols:
+        characters += "!@#$%^&*"
 
-# ---------- 3. Sidebar (optional) ----------
-with st.sidebar:
-    st.header("About")
-    st.write("TODO: one line about your app, and your name")
+    password = "".join(random.choice(characters) for _ in range(length))
 
+    st.code(password, language="text")
 
-# ---------- 4. Title ----------
-st.title("🚀 My Project")
-st.caption("TODO: say in one sentence what your app does")
-
-
-# ---------- 5. Inputs ----------
-# TODO: replace with your inputs (text_input, number_input, selectbox, slider...)
-text = st.text_input("Type something")
-
-
-# ---------- 6. Action + logic ----------
-# TODO: replace with what should happen when the user clicks
-if st.button("Add"):
-    if text:
-        st.session_state.entries.append(text)
-        st.success(f"Added: {text}")
+    # Strength indicator
+    if length >= 12 and use_numbers and use_symbols:
+        st.success("Strength: Strong")
+    elif length >= 8:
+        st.warning("Strength: Medium")
     else:
-        st.warning("Please type something first.")
-
-
-# ---------- 7. Output ----------
-# TODO: show your results: st.write, st.metric, st.table, st.bar_chart...
-st.subheader("Your items")
-if st.session_state.entries:
-    for number, item in enumerate(st.session_state.entries, start=1):
-        st.write(f"{number}. {item}")
-else:
-    st.info("Nothing yet. Add something above!")
+        st.error("Strength: Weak")
