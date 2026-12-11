@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Total Income</h6>
+                <h3 class="text-success">₹{{ "%.2f"|format(total_income) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Total Expenses</h6>
+                <h3 class="text-danger">₹{{ "%.2f"|format(total_expense) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-primary shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Net Balance</h6>
+                <h3 class="text-primary">₹{{ "%.2f"|format(balance) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Budget Progress -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0">Monthly Expense Limit: <strong>₹{{ "%.2f"|format(budget) }}</strong> ({{ budget_pct }}% used)</h6>
+            <form action="{{ url_for('update_budget') }}" method="POST" class="d-flex gap-2">
+                <input type="number" step="100" name="budget" class="form-control form-control-sm" placeholder="New limit" required>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+            </form>
+        </div>
+        <div class="progress" style="height: 20px;">
+            <div class="progress-bar {{ 'bg-danger' if budget_pct >= 90 else 'bg-success' }}" style="width: {{ budget_pct }}%;">
+                {{ budget_pct }}%
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Add Transaction + Category Breakdown -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Add Transaction</div>
+            <div class="card-body">
+                <form action="{{ url_for('add_transaction') }}" method="POST">
+                    <div class="mb-2">
+                        <label class="form-label">Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Salary, Groceries" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Type</label>
+                        <select name="type" class="form-select">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option>Food</option>
+                            <option>Transport</option>
+                            <option>Utilities</option>
+                            <option>Shopping</option>
+                            <option>Salary</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Amount (₹)</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="tx_date" value="{{ today }}" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Transaction</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Spending by Category</div>
+            <ul class="list-group list-group-flush">
+                {% for row in category_rows %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ row.category }}</span>
+                    <strong>₹{{ "%.2f"|format(row.total) }}</strong>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">No expenses recorded yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Column: Filterable Transaction History -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Transaction History</span>
+                <form method="GET" class="d-flex gap-2">
+                    <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                        {% for cat in ['All', 'Food', 'Transport', 'Utilities', 'Shopping', 'Salary', 'Other'] %}
+                        <option value="{{ cat }}" {{ 'selected' if selected_category == cat else '' }}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr>
+                            <td>{{ tx.tx_date }}</td>
+                            <td>{{ tx.title }}</td>
+                            <td><span class="badge bg-secondary">{{ tx.category }}</span></td>
+                            <td class="{{ 'text-success' if tx.type == 'income' else 'text-danger' }} fw-bold">
+                                {{ '+' if tx.type == 'income' else '-' }}₹{{ "%.2f"|format(tx.amount) }}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('delete_transaction', tx_id=tx.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No transactions found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
