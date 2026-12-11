@@ -1,2 +1,18 @@
 <!-- 🔴 HARD · Exercise F3: copy food.html from 03-PRACTICE.md here (replace this line). -->
 <!-- Flask only finds templates in a folder named exactly "templates", next to app.py. -->
+<!DOCTYPE html>
+<html>
+<head><title>Favourite food</title></head>
+<body>
+  <h1>🍛 Favourite food</h1>
+
+  <form method="post">
+    <input name="food" placeholder="Your favourite food" required>
+    <button type="submit">Tell me</button>
+  </form>
+
+  {% if food %}
+    <p>Nice, <strong>{{ food }}</strong> is tasty!</p>
+  {% endif %}
+</body>
+</html>
