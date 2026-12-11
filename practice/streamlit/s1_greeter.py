@@ -10,3 +10,18 @@ Task: a name box + a language dropdown (English / Tamil / Hindi).
 4. Push your practice (see the end of 03-PRACTICE.md).
 """
 # Type the code from the guide here (start with: import streamlit as st).
+import streamlit as st
+
+st.title("👋 Greeter")
+
+greetings = {"English": "Hello", "Tamil": "Vanakkam", "Hindi": "Namaste"}
+
+name = st.text_input("Your name")
+language = st.selectbox("Language", list(greetings.keys()))
+
+if st.button("Greet me"):
+    if name:
+        st.success(f"{greetings[language]}, {name}! 🙏")
+    else:
+        st.warning("Please type your name first.")
+

@@ -15,6 +15,10 @@ app = Flask(__name__)
 
 
 # Type the two routes (home and about) from the guide here.
+@app.route("/")
+def home():
+    
+    return "<h1>Hello from Flask! 👋</h1>"
 
 
 if __name__ == "__main__":
